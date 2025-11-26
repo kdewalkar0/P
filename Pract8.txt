@@ -1,0 +1,50 @@
+# Static routing table (destination network -> next hop)
+routing_table = {
+    "192.168.1.0/24": "Next Hop: 10.0.0.2 (Router2)",
+    "192.168.2.0/24": "Next Hop: 10.0.0.6 (Router3)"
+}
+
+
+def display_routes():
+    print("\n--- Routing Table ---")
+    for network, next_hop in routing_table.items():
+        print(f"Destination: {network}  |  {next_hop}")
+
+
+def matches_network(destination_ip, network_cidr):
+    """
+    Very simple /24 matching:
+    - We only check first 3 octets (like 192.168.1.x)
+    - Because all networks are /24 in this example
+    """
+    # Example: "192.168.1.0/24" -> "192.168.1.0"
+    network_ip = network_cidr.split("/")[0]
+
+    dest_parts = destination_ip.split(".")
+    net_parts = network_ip.split(".")
+
+    # For /24 → first 3 octets must be same
+    return dest_parts[0:3] == net_parts[0:3]
+
+
+def send_packet(destination_ip):
+    print(f"\nSending packet to {destination_ip}...")
+    found = False
+
+    for network in routing_table.keys():
+        if matches_network(destination_ip, network):
+            print(f"Packet forwarded using route to {network} -> {routing_table[network]}")
+            found = True
+            break
+
+    if not found:
+        print("No route found! ❌ Packet dropped.")
+
+
+# Main simulation
+print("Simulating Static Routing Operation...")
+display_routes()
+
+send_packet("192.168.1.10")   # should go via Router2
+send_packet("192.168.2.15")   # should go via Router3
+send_packet("192.168.3.5")    # no route -> unreachable

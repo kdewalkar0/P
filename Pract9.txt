@@ -1,0 +1,47 @@
+# Define firewall rules 
+firewall_rules = { 
+ "allow": [22, 443], # SSH, HTTPS 
+ "deny": [80, 21] # HTTP, FTP 
+} 
+# Function to display current rules 
+def show_rules(): 
+ print("\nCurrent Firewall Rules:") 
+ print("Allowed Ports:", firewall_rules['allow']) 
+ print("Denied Ports: ", firewall_rules['deny']) 
+ print("-------------------------") 
+# Function to check ports 
+def check_ports(ports): 
+ print("\nPort Check Results:") 
+ for port in ports: 
+ if port in firewall_rules["allow"]: 
+ status = "ALLOWED" 
+ elif port in firewall_rules["deny"]: 
+ status = "DENIED" 
+ else: 
+ status = "NO RULE (DEFAULT: DENY)" 
+ print(f"Port {port}: {status}") 
+ print("-------------------------") 
+# Function to add a new rule 
+def add_rule(action, port): 
+ if action not in ["allow", "deny"]: 
+ print("Invalid action! Use 'allow' or 'deny'.") 
+ return 
+ # Remove port from other list 
+ firewall_rules["allow"] = [p for p in firewall_rules["allow"] if p != 
+port] 
+ firewall_rules["deny"] = [p for p in firewall_rules["deny"] if p != 
+port] 
+ firewall_rules[action].append(port) 
+ print(f"Rule added: {action.upper()} port {port}") 
+# Main execution 
+print("Firewall Simulation Started (Conceptual)") 
+# Show initial rules 
+show_rules() 
+# Check sample ports 
+check_ports([22, 80, 21, 53]) 
+# Add a rule (example) 
+add_rule("allow", 53) # Allow DNS 
+# Show updated rules 
+show_rules()
+# Re-check ports after update 
+check_ports([22, 80, 21, 53])
